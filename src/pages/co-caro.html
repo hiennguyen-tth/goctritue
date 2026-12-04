@@ -1,0 +1,44 @@
+<!--{"title":"Chơi Cờ caro với máy online — Gomoku 5 nước thắng","description":"Chơi cờ caro (gomoku) với máy trên bàn 15x15, xếp 5 quân liên tiếp theo hàng ngang, dọc hoặc chéo để thắng. Có 2 mức độ, chơi ngay không cần đăng ký.","h1":"Cờ caro với máy","short":"Cờ caro","category":"game","icon":"⭕","order":25,
+"faq":[["Luật cờ caro?","Hai bên lần lượt đặt quân X và O lên bàn cờ. Ai xếp được 5 quân liên tiếp theo hàng ngang, dọc hoặc chéo trước sẽ thắng."],
+["Mẹo thắng cờ caro?","Tạo các thế đôi như 'ba mở hai đầu' kết hợp 'bốn', khiến đối thủ chỉ chặn được một hướng. Luôn để ý chặn các chuỗi ba mở và bốn của đối phương."]]}-->
+<style>
+#cb{display:grid;grid-template-columns:repeat(15,1fr);max-width:540px;margin:0 auto;background:#fde68a;border:2px solid #92400e;border-radius:6px;touch-action:manipulation}
+#cb div{aspect-ratio:1;border:1px solid #d6b25e;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(.7rem,4vw,1.3rem);cursor:pointer}
+#cb .X{color:#1d4ed8}#cb .O{color:#dc2626}#cb .last{background:#fcd34d}#cb .win{background:#86efac}
+</style>
+<div class="box">
+  <div class="mbar" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+    <select id="lvl" style="width:auto"><option value="1">Mức dễ</option><option value="2" selected>Mức khó</option></select>
+    <button class="btn" id="newC">Ván mới</button><span class="pill" id="score">Bạn 0 – 0 Máy</span></div>
+  <p class="muted">Bạn là <b style="color:#1d4ed8">X</b>, đi trước.</p>
+  <div id="cb"></div><p id="cMsg" style="text-align:center;font-weight:800;min-height:1.5em"></p>
+</div>
+<section class="article"><h2>Giới thiệu cờ caro</h2><p>Cờ caro (gomoku, ngũ tử kỳ) là trò chơi chiến thuật quen thuộc với học sinh Việt Nam, thường chơi trên giấy ô li. Trò chơi rèn khả năng quan sát, tính trước nhiều nước và phán đoán ý đồ đối thủ.</p></section>
+<script>
+(function(){
+  const S=15, $=id=>document.getElementById(id), D=[[0,1],[1,0],[1,1],[1,-1]];
+  let b, over, last=-1, sc=[0,0];
+  try{ sc = JSON.parse(localStorage.getItem('caroScore')) || [0,0]; }catch(e){}
+  const at=(r,c)=> r<0||r>=S||c<0||c>=S ? '#' : b[r*S+c];
+  function line(i,p){ const r=i/S|0,c=i%S; for(const [dr,dc] of D){ const cells=[i]; for(const s of [1,-1]){ let k=1; while(at(r+dr*k*s,c+dc*k*s)===p){ cells.push((r+dr*k*s)*S+c+dc*k*s); k++; } } if(cells.length>=5) return cells; } return null; }
+  function evalCell(i,p){ const r=i/S|0,c=i%S; let total=0;
+    for(const [dr,dc] of D){ let cnt=1, openEnds=0;
+      for(const s of [1,-1]){ let k=1; while(at(r+dr*k*s,c+dc*k*s)===p){ cnt++; k++; } if(at(r+dr*k*s,c+dc*k*s)==='') openEnds++; }
+      if(cnt>=5) total+=1e7; else if(cnt===4) total+= openEnds===2?5e5:openEnds===1?5e4:0;
+      else if(cnt===3) total+= openEnds===2?1e4:openEnds===1?800:0; else if(cnt===2) total+= openEnds===2?300:openEnds===1?40:0; else total+=openEnds*4; }
+    return total; }
+  function ai(){ const lvl=+$('lvl').value; let best=-1, bi=-1;
+    for(let i=0;i<S*S;i++){ if(b[i]) continue; const r=i/S|0,c=i%S; let near=false;
+      for(let dr=-2;dr<=2&&!near;dr++) for(let dc=-2;dc<=2;dc++) if(at(r+dr,c+dc)==='X'||at(r+dr,c+dc)==='O'){ near=true; break; }
+      if(!near) continue;
+      const v = evalCell(i,'O')*(lvl===2?1.1:1) + evalCell(i,'X')*(lvl===2?1:0.6) + Math.random()*(lvl===2?5:200);
+      if(v>best){ best=v; bi=i; } }
+    return bi<0 ? (S*S>>1) : bi; }
+  function draw(win){ $('cb').innerHTML = b.map((v,i)=>`<div data-i="${i}" class="${v} ${i===last?'last':''} ${win&&win.includes(i)?'win':''}">${v}</div>`).join(''); $('score').textContent=`Bạn ${sc[0]} – ${sc[1]} Máy`; }
+  function end(w,cells){ over=true; sc[w==='X'?0:1]++; try{ localStorage.setItem('caroScore', JSON.stringify(sc)); }catch(e){} $('cMsg').textContent = w==='X'?'🎉 Bạn thắng!':'🤖 Máy thắng. Thử lại nhé!'; draw(cells); }
+  function play(i){ if(over||b[i]) return; b[i]='X'; last=i; let w=line(i,'X'); if(w) return end('X',w);
+    const j=ai(); b[j]='O'; last=j; w=line(j,'O'); if(w) return end('O',w); if(!b.includes('')){ over=true; $('cMsg').textContent='Hòa!'; } draw(); }
+  function start(){ b=Array(S*S).fill(''); over=false; last=-1; $('cMsg').textContent=''; draw(); }
+  document.addEventListener('DOMContentLoaded', () => { $('cb').onclick = e => { const i=e.target.dataset.i; if(i!==undefined) play(+i); }; $('newC').onclick=start; start(); });
+})();
+</script>

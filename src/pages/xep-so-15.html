@@ -1,0 +1,25 @@
+<!--{"title":"Trò chơi Xếp số 15 (15 Puzzle) online — Trượt ô số theo thứ tự","description":"Trượt các ô số để sắp xếp từ 1 đến 15 theo thứ tự. Trò chơi giải đố kinh điển có 3 kích thước 3x3, 4x4, 5x5, đếm số bước và thời gian.","h1":"Xếp số 15","short":"Xếp số 15","category":"game","icon":"🔲","order":35,
+"faq":[["Cách chơi Xếp số 15?","Chạm vào ô nằm cạnh ô trống để trượt nó vào chỗ trống. Sắp xếp các số theo thứ tự tăng dần từ trái sang phải, trên xuống dưới, ô trống ở góc dưới bên phải."],
+["Có phải ván nào cũng giải được?","Ở đây các ván luôn được tạo bằng cách xáo trộn hợp lệ từ trạng thái đã giải, nên chắc chắn giải được."]]}-->
+<style>#pz{display:grid;gap:6px;max-width:400px;margin:0 auto;aspect-ratio:1;background:#ede9fe;padding:6px;border-radius:12px}#pz button{border:0;border-radius:8px;background:#6d28d9;color:#fff;font-weight:800;font-size:clamp(1.1rem,6vw,2rem);cursor:pointer}#pz .e{background:transparent;cursor:default}</style>
+<div class="box">
+  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;justify-content:center">
+    <button class="btn ghost" data-s="3">3×3</button><button class="btn ghost" data-s="4">4×4</button><button class="btn ghost" data-s="5">5×5</button><span class="pill" id="pInfo"></span></div>
+  <div id="pz"></div><p id="pMsg" style="text-align:center;font-weight:800;min-height:1.5em"></p>
+</div>
+<section class="article"><h2>Mẹo giải</h2><p>Giải lần lượt hàng trên cùng, rồi cột bên trái, thu nhỏ dần bài toán. Hai ô cuối của một hàng nên được đưa vào cùng lúc bằng cách xếp chúng thành cột rồi xoay vào vị trí.</p></section>
+<script>
+(function(){
+  const $=id=>document.getElementById(id); let S, t, moves, t0, tk;
+  const nbrs=e=>{ const r=e/S|0,c=e%S,o=[]; if(r) o.push(e-S); if(r<S-1) o.push(e+S); if(c) o.push(e-1); if(c<S-1) o.push(e+1); return o; };
+  function start(s){ S=s; t=[...Array(S*S).keys()].map(i=>(i+1)%(S*S)); let e=S*S-1, prev=-1;
+    for(let k=0;k<S*S*40;k++){ const o=nbrs(e).filter(x=>x!==prev); const j=o[Math.random()*o.length|0]; [t[e],t[j]]=[t[j],t[e]]; prev=e; e=j; }
+    moves=0; t0=null; clearInterval(tk); $('pMsg').textContent=''; $('pz').style.gridTemplateColumns=`repeat(${S},1fr)`; draw(); }
+  const sec=()=>t0?((Date.now()-t0)/1000|0):0;
+  function draw(){ $('pz').innerHTML=t.map((v,i)=>v?`<button data-i="${i}">${v}</button>`:'<button class="e" disabled></button>').join(''); $('pInfo').textContent=`Bước: ${moves} · ⏱ ${sec()}s`; }
+  function move(i){ const e=t.indexOf(0); if(!nbrs(e).includes(i)) return; if(!t0){ t0=Date.now(); tk=setInterval(draw,1000); }
+    [t[e],t[i]]=[t[i],t[e]]; moves++; draw(); if(t.every((v,k)=>v===(k+1)%(S*S))){ clearInterval(tk); $('pMsg').textContent=`🎉 Hoàn thành sau ${moves} bước, ${sec()} giây!`; } }
+  document.addEventListener('DOMContentLoaded', () => { $('pz').onclick=e=>{ const i=e.target.dataset.i; if(i!==undefined) move(+i); };
+    document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>start(+b.dataset.s)); start(4); });
+})();
+</script>

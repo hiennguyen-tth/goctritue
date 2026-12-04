@@ -1,0 +1,31 @@
+<!--{"title":"Chơi Rắn săn mồi online — Game rắn cổ điển trên điện thoại","description":"Game rắn săn mồi (Snake) cổ điển như trên điện thoại Nokia ngày xưa: ăn mồi để dài ra, tránh đâm vào tường và thân. Điều khiển bằng phím mũi tên hoặc vuốt.","h1":"Rắn săn mồi","short":"Rắn săn mồi","category":"arcade","icon":"🐍","order":45,
+"faq":[["Cách điều khiển rắn?","Trên máy tính dùng phím mũi tên hoặc W, A, S, D. Trên điện thoại vuốt lên, xuống, trái, phải trên bàn chơi hoặc dùng các nút bên dưới."],
+["Tốc độ có tăng dần không?","Có. Mỗi lần ăn mồi, rắn dài thêm và di chuyển nhanh hơn một chút."]]}-->
+<style>#sn{display:block;width:100%;max-width:420px;margin:0 auto;aspect-ratio:1;background:#1e1b4b;border-radius:10px;touch-action:none}.dp{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin-top:10px}.dp button{height:52px;font-size:1.4rem;border-radius:10px;border:1px solid var(--line);background:#fff}</style>
+<div class="box">
+  <p style="text-align:center"><span class="pill" id="sInfo">Điểm 0 · Kỷ lục 0</span> <button class="btn" id="sGo">Chơi</button></p>
+  <canvas id="sn" width="420" height="420"></canvas>
+  <div class="dp"><span></span><button data-d="0,-1">⬆️</button><span></span><button data-d="-1,0">⬅️</button><button data-d="0,1">⬇️</button><button data-d="1,0">➡️</button></div>
+</div>
+<section class="article"><h2>Về trò chơi</h2><p>Rắn săn mồi gắn liền với tuổi thơ của nhiều người qua những chiếc điện thoại cục gạch. Luật đơn giản nhưng càng chơi càng khó vì thân rắn ngày một dài.</p></section>
+<script>
+(function(){
+  const $=id=>document.getElementById(id), N=21; let ctx, cs, sn, dir, nd, food, score, best=0, timer, speed, alive=false;
+  try{ best=+localStorage.getItem('snakeBest')||0; }catch(e){}
+  const info=()=>$('sInfo').textContent=`Điểm ${score||0} · Kỷ lục ${best}`;
+  function newFood(){ do{ food=[Math.random()*N|0, Math.random()*N|0]; } while(sn.some(p=>p[0]===food[0]&&p[1]===food[1])); }
+  function draw(){ ctx.fillStyle='#1e1b4b'; ctx.fillRect(0,0,420,420); ctx.fillStyle='#f87171'; ctx.beginPath(); ctx.arc(food[0]*cs+cs/2, food[1]*cs+cs/2, cs/2.4, 0, 7); ctx.fill();
+    sn.forEach((p,i)=>{ ctx.fillStyle=i?'#a78bfa':'#fde68a'; ctx.fillRect(p[0]*cs+1,p[1]*cs+1,cs-2,cs-2); }); }
+  function step(){ dir=nd; const h=[sn[0][0]+dir[0], sn[0][1]+dir[1]];
+    if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||sn.some(p=>p[0]===h[0]&&p[1]===h[1])){ alive=false; clearInterval(timer);
+      if(score>best){ best=score; try{localStorage.setItem('snakeBest',best);}catch(e){} } info(); ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(0,0,420,420); ctx.fillStyle='#fff'; ctx.font='bold 28px system-ui'; ctx.textAlign='center'; ctx.fillText('Thua rồi! Bấm Chơi', 210, 215); return; }
+    sn.unshift(h); if(h[0]===food[0]&&h[1]===food[1]){ score++; info(); newFood(); speed=Math.max(60,speed-4); clearInterval(timer); timer=setInterval(step,speed); } else sn.pop(); draw(); }
+  function start(){ sn=[[10,10],[9,10],[8,10]]; dir=nd=[1,0]; score=0; speed=150; alive=true; newFood(); info(); clearInterval(timer); timer=setInterval(step,speed); draw(); }
+  function turn(d){ if(!alive) return; if(d[0]===-dir[0]&&d[1]===-dir[1]) return; nd=d; }
+  document.addEventListener('keydown', e=>{ const m={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]}[e.key]; if(m&&alive){ e.preventDefault(); turn(m);} });
+  document.addEventListener('DOMContentLoaded', () => { const c=$('sn'); ctx=c.getContext('2d'); cs=420/N; sn=[[10,10]]; food=[15,10]; draw(); info();
+    $('sGo').onclick=start; document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>turn(b.dataset.d.split(',').map(Number)));
+    let sx,sy; c.addEventListener('touchstart',e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
+    c.addEventListener('touchend',e=>{ const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; if(Math.max(Math.abs(dx),Math.abs(dy))<20) return; turn(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]); }); });
+})();
+</script>

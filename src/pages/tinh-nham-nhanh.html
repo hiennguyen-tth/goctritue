@@ -1,0 +1,32 @@
+<!--{"title":"Tính nhẩm nhanh 60 giây — Trò chơi luyện tính nhẩm online","description":"Thử thách tính nhẩm cộng, trừ, nhân, chia trong 60 giây. Luyện phản xạ toán học cho học sinh và người lớn, lưu kỷ lục cá nhân.","h1":"Tính nhẩm nhanh 60 giây","short":"Tính nhẩm","category":"arcade","icon":"➗","order":42,
+"faq":[["Luyện tính nhẩm có lợi gì?","Tính nhẩm thường xuyên giúp tăng tốc độ xử lý con số, khả năng tập trung và trí nhớ làm việc, rất hữu ích trong học tập và mua bán hằng ngày."],
+["Mẹo tính nhẩm nhanh?","Tách số thành phần chục và đơn vị (ví dụ 47 + 38 = 47 + 40 − 2), và thuộc lòng bảng cửu chương để phép nhân, chia nhanh hơn."]]}-->
+<style>#q{font-size:clamp(2rem,10vw,3.2rem);font-weight:900;text-align:center;margin:10px 0}#ans{font-size:1.6rem;text-align:center;max-width:220px;margin:0 auto;display:block}</style>
+<div class="box" style="max-width:480px;margin:14px auto">
+  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center">
+    <select id="lv" style="width:auto"><option value="1">Lớp 1–3</option><option value="2" selected>Trung bình</option><option value="3">Thử thách</option></select>
+    <button class="btn" id="go">Bắt đầu</button></div>
+  <p style="text-align:center"><span class="pill" id="st">60 giây · Điểm 0 · Kỷ lục 0</span></p>
+  <div id="q">Sẵn sàng?</div>
+  <input id="ans" type="number" inputmode="numeric" disabled placeholder="Kết quả">
+  <p id="fb" style="text-align:center;min-height:1.5em;font-weight:700"></p>
+</div>
+<section class="article"><h2>Cách chơi</h2><p>Bấm Bắt đầu, nhập kết quả phép tính và nhấn Enter (hoặc chỉ cần gõ đúng là tự chuyển câu). Mỗi câu đúng được 1 điểm; bạn có 60 giây để đạt điểm cao nhất.</p></section>
+<script>
+(function(){
+  const $=id=>document.getElementById(id), R=(a,b)=>a+Math.random()*(b-a+1)|0;
+  let cur, score=0, end=0, tk, best=0; try{ best=+localStorage.getItem('nhamBest')||0; }catch(e){}
+  function gen(){ const lv=+$('lv').value, op='+−×÷'[R(0,lv===1?1:3)], m=[0,10,50,200][lv];
+    let a=R(1,m), b=R(1,m);
+    if(op==='−' && b>a) [a,b]=[b,a];
+    if(op==='×'){ a=R(2,lv===2?12:25); b=R(2,lv===2?12:20); }
+    if(op==='÷'){ b=R(2,lv===2?10:15); const k=R(2,lv===2?10:20); a=b*k; }
+    cur={t:`${a} ${op} ${b}`, v: op==='+'?a+b:op==='−'?a-b:op==='×'?a*b:a/b}; $('q').textContent=cur.t+' = ?'; $('ans').value=''; }
+  const st=()=>$('st').textContent=`${Math.max(0,Math.ceil((end-Date.now())/1000))} giây · Điểm ${score} · Kỷ lục ${best}`;
+  function start(){ score=0; end=Date.now()+60e3; $('ans').disabled=false; $('ans').focus(); $('fb').textContent=''; gen(); clearInterval(tk);
+    tk=setInterval(()=>{ st(); if(Date.now()>=end){ clearInterval(tk); $('ans').disabled=true; if(score>best){ best=score; try{localStorage.setItem('nhamBest',best);}catch(e){} }
+      $('q').textContent='Hết giờ!'; $('fb').textContent=`Bạn đạt ${score} điểm.`; st(); } },200); }
+  function check(force){ const v=$('ans').value; if(v==='') return; if(+v===cur.v){ score++; $('fb').textContent='✅'; gen(); } else if(force){ $('fb').textContent=`❌ ${cur.t} = ${cur.v}`; gen(); } st(); }
+  document.addEventListener('DOMContentLoaded', () => { $('go').onclick=start; $('ans').oninput=()=>check(false); $('ans').onkeydown=e=>{ if(e.key==='Enter') check(true); }; st(); });
+})();
+</script>

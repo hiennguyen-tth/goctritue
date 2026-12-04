@@ -1,0 +1,25 @@
+<!--{"title":"Trò chơi Đoán số (Bò và Bê) — Đoán dãy 4 chữ số bí mật","description":"Đoán dãy 4 chữ số khác nhau mà máy nghĩ ra. Sau mỗi lượt bạn nhận gợi ý đúng vị trí và đúng số sai vị trí. Trò chơi suy luận logic kinh điển.","h1":"Đoán số bí mật","short":"Đoán số","category":"game","icon":"🔐","order":30,
+"faq":[["Luật chơi Đoán số?","Máy chọn một dãy 4 chữ số khác nhau. Mỗi lần bạn đoán, máy cho biết bao nhiêu chữ số đúng cả giá trị lẫn vị trí (🟢) và bao nhiêu chữ số có trong dãy nhưng sai vị trí (🟡)."],
+["Cần bao nhiêu lượt để đoán ra?","Với chiến thuật tốt, mọi dãy đều có thể được đoán ra trong tối đa 7 lượt. Người mới thường cần khoảng 8–12 lượt."]]}-->
+<style>#gs{max-width:420px;margin:0 auto}#gs input{font-size:1.6rem;text-align:center;letter-spacing:.4em}</style>
+<div class="box"><div id="gs">
+  <div style="display:flex;gap:8px"><input id="g" maxlength="4" inputmode="numeric" placeholder="1234"><button class="btn" id="try">Đoán</button></div>
+  <p class="muted">4 chữ số khác nhau, có thể bắt đầu bằng 0.</p>
+  <p id="gMsg" style="font-weight:800;min-height:1.4em"></p>
+  <div class="scroll"><table id="hist"><tr><th>#</th><th>Lượt đoán</th><th>🟢 Đúng chỗ</th><th>🟡 Sai chỗ</th></tr></table></div>
+  <p style="margin-top:10px"><button class="btn ghost" id="newG">Ván mới</button> <button class="btn ghost" id="give">Xem đáp án</button></p>
+</div></div>
+<section class="article"><h2>Chiến thuật gợi ý</h2><p>Lượt đầu thử 0123, lượt hai thử 4567 để biết các chữ số nằm ở nhóm nào. Sau đó hoán đổi vị trí để xác định chỗ đúng của từng chữ số.</p></section>
+<script>
+(function(){
+  const $=id=>document.getElementById(id); let secret, n, over;
+  function start(){ const d=[...'0123456789'].sort(()=>Math.random()-.5); secret=d.slice(0,4).join(''); n=0; over=false; $('gMsg').textContent=''; $('hist').querySelectorAll('tr:not(:first-child)').forEach(r=>r.remove()); $('g').value=''; }
+  function guess(){ if(over) return; const g=$('g').value.trim();
+    if(!/^\d{4}$/.test(g)||new Set(g).size<4){ $('gMsg').textContent='Hãy nhập 4 chữ số khác nhau.'; return; }
+    n++; let a=0,b=0; [...g].forEach((c,i)=>{ if(secret[i]===c) a++; else if(secret.includes(c)) b++; });
+    $('hist').insertAdjacentHTML('beforeend',`<tr><td>${n}</td><td><b>${g}</b></td><td>${a}</td><td>${b}</td></tr>`);
+    $('g').value=''; $('gMsg').textContent = a===4 ? (over=true, `🎉 Chính xác! Bạn đoán ra ${secret} sau ${n} lượt.`) : '';
+  }
+  document.addEventListener('DOMContentLoaded', () => { $('try').onclick=guess; $('g').onkeydown=e=>{ if(e.key==='Enter') guess(); }; $('newG').onclick=start; $('give').onclick=()=>{ over=true; $('gMsg').textContent='Đáp án: '+secret; }; start(); });
+})();
+</script>

@@ -1,0 +1,37 @@
+<!--{"title":"Trò chơi Lật thẻ trí nhớ online — Luyện trí nhớ cho người lớn và trẻ em","description":"Lật hai thẻ giống nhau để ghép cặp. Trò chơi luyện trí nhớ ngắn hạn với 3 kích thước bàn, đếm số lượt và thời gian, phù hợp cả trẻ em và người lớn.","h1":"Lật thẻ trí nhớ","short":"Lật thẻ","category":"arcade","icon":"🃏","order":40,
+"faq":[["Trò chơi lật thẻ giúp gì?","Trò chơi rèn trí nhớ làm việc (working memory) và khả năng tập trung: bạn phải nhớ vị trí các thẻ đã thấy để ghép cặp với ít lượt nhất."],
+["Mẹo chơi lật thẻ?","Lật thẻ theo thứ tự hàng một để dễ nhớ vị trí, và đọc thầm tên hình khi lật để ghi nhớ tốt hơn."]]}-->
+<style>
+#mm{display:grid;gap:8px;max-width:480px;margin:0 auto;perspective:600px}
+#mm button{aspect-ratio:1;border:0;border-radius:10px;font-size:clamp(1.3rem,7vw,2.2rem);background:#6d28d9;color:transparent;cursor:pointer;transition:transform .25s}
+#mm button.up,#mm button.done{background:#fff;color:inherit;box-shadow:inset 0 0 0 2px #ddd6fe}
+#mm button.done{opacity:.55}
+</style>
+<div class="box">
+  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+    <button class="btn ghost" data-n="12">12 thẻ</button><button class="btn ghost" data-n="16">16 thẻ</button><button class="btn ghost" data-n="24">24 thẻ</button>
+    <span class="pill" id="mInfo"></span></div>
+  <div id="mm"></div><p id="mMsg" style="text-align:center;font-weight:800;min-height:1.5em"></p>
+</div>
+<section class="article"><h2>Cách chơi</h2><p>Chạm vào một thẻ để lật, rồi lật thẻ thứ hai. Nếu hai hình giống nhau, cặp thẻ được giữ lại; nếu khác, cả hai úp xuống. Ghép hết các cặp với ít lượt nhất có thể.</p></section>
+<script>
+(function(){
+  const $=id=>document.getElementById(id), E='🍎🍌🍇🍉🍓🍒🥝🍍🥥🥑🌽🥕🍄🌸🌻🐶🐱🐼🦊🐸🐵🐧🐢🐙'.match(/\p{Extended_Pictographic}/gu);
+  let cards, up=[], moves=0, done=0, lock=false, t0, tk;
+  function start(n){ const pick=E.slice().sort(()=>Math.random()-.5).slice(0,n/2); cards=[...pick,...pick].sort(()=>Math.random()-.5);
+    up=[]; moves=0; done=0; lock=false; clearInterval(tk); t0=null; $('mMsg').textContent='';
+    $('mm').style.gridTemplateColumns=`repeat(${n===12?4:n===16?4:6},1fr)`;
+    $('mm').innerHTML = cards.map((e,i)=>`<button data-i="${i}" aria-label="Thẻ ${i+1}">${e}</button>`).join(''); info(); }
+  const sec=()=>t0?((Date.now()-t0)/1000|0):0;
+  function info(){ $('mInfo').textContent=`Lượt: ${moves} · ⏱ ${sec()}s`; }
+  function flip(btn){ if(lock||btn.classList.contains('up')||btn.classList.contains('done')) return;
+    if(!t0){ t0=Date.now(); tk=setInterval(info,1000); }
+    btn.classList.add('up'); up.push(btn);
+    if(up.length===2){ moves++; info(); const [a,b]=up;
+      if(cards[a.dataset.i]===cards[b.dataset.i]){ a.classList.add('done'); b.classList.add('done'); up=[]; done+=2;
+        if(done===cards.length){ clearInterval(tk); $('mMsg').textContent=`🎉 Hoàn thành với ${moves} lượt trong ${sec()} giây!`; } }
+      else { lock=true; setTimeout(()=>{ a.classList.remove('up'); b.classList.remove('up'); up=[]; lock=false; },800); } } }
+  document.addEventListener('DOMContentLoaded', () => { $('mm').onclick=e=>{ const b=e.target.closest('button'); if(b) flip(b); };
+    document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>start(+b.dataset.n)); start(16); });
+})();
+</script>
